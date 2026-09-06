@@ -1,0 +1,57 @@
+{
+    "name": "booking-platform",
+    "version": "1.0.0",
+    "private": true,
+    "description": "NestJS microservices appointment-booking platform with a full unit, e2e and PostgreSQL integration test suite",
+    "license": "MIT",
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "start:gateway": "node dist/apps/gateway/src/main.js",
+        "start:auth": "node dist/apps/auth/src/main.js",
+        "start:booking": "node dist/apps/booking/src/main.js",
+        "start:notification": "node dist/apps/notification/src/main.js",
+        "keys:generate": "node scripts/generate-dev-keys.js",
+        "test": "jest --selectProjects unit",
+        "test:e2e": "jest --selectProjects e2e",
+        "test:int": "jest --selectProjects integration",
+        "test:all": "jest",
+        "test:coverage": "jest --coverage",
+        "test:watch": "jest --selectProjects unit --watch"
+    },
+    "dependencies": {
+        "@nestjs/common": "11.2.8",
+        "@nestjs/core": "11.2.8",
+        "@nestjs/jwt": "11.0.2",
+        "@nestjs/microservices": "11.2.8",
+        "@nestjs/platform-express": "11.2.8",
+        "amqp-connection-manager": "^5.0.1",
+        "amqplib": "^0.10.9",
+        "class-transformer": "0.5.1",
+        "class-validator": "^0.14.2",
+        "dotenv": "^18.0.9",
+        "luxon": "^3.7.2",
+        "pg": "^8.16.3",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.2"
+    },
+    "devDependencies": {
+        "@nestjs/testing": "11.2.8",
+        "@types/amqplib": "^0.10.7",
+        "@types/express": "^5.0.3",
+        "@types/jest": "^30.0.0",
+        "@types/luxon": "^3.7.1",
+        "@types/node": "^24.3.0",
+        "@types/pg": "^8.15.5",
+        "@types/supertest": "^6.0.3",
+        "jest": "^30.5.2",
+        "source-map-support": "^0.5.21",
+        "supertest": "^7.3.1",
+        "ts-jest": "^29.4.15",
+        "tsc-alias": "^1.9.9",
+        "typescript": "5.9.3"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

@@ -1,0 +1,74 @@
+{
+  "rabbit_version": "3.13.0",
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "2SqLpN8IObdh2WRKy8Yf7MnghXkw7UNMRuhewaJpk/ByLSEs",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
+  "vhosts": [{ "name": "/" }],
+  "permissions": [
+    { "user": "guest", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*" }
+  ],
+  "exchanges": [
+    {
+      "name": "booking.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "notification_queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "booking.dlx",
+        "x-dead-letter-routing-key": "notification.retry"
+      }
+    },
+    {
+      "name": "notification_retry_queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "notification_queue"
+      }
+    },
+    {
+      "name": "notification_dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "booking.dlx",
+      "vhost": "/",
+      "destination": "notification_retry_queue",
+      "destination_type": "queue",
+      "routing_key": "notification.retry",
+      "arguments": {}
+    },
+    {
+      "source": "booking.dlx",
+      "vhost": "/",
+      "destination": "notification_dlq",
+      "destination_type": "queue",
+      "routing_key": "notification.dead",
+      "arguments": {}
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+.dialog-overlay[data-state='open'] {
+  animation: overlay-in 180ms ease-out;
+}
+.dialog-overlay[data-state='closed'] {
+  animation: overlay-out 140ms ease-in;
+}
+.dialog-content[data-state='open'] {
+  animation: content-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dialog-content[data-state='closed'] {
+  animation: content-out 140ms ease-in;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes content-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+[data-side='right'].dialog-content[data-state='open'] {
+  animation: drawer-right-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-side='bottom'].dialog-content[data-state='open'] {
+  animation: drawer-bottom-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes drawer-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes drawer-bottom-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -8,37 +8,43 @@ set -uo pipefail
 export HOME=/var/lib/rabbitmq
 export RABBITMQ_MNESIA_DIR=/var/lib/rabbitmq/mnesia
 export RABBITMQ_LOG_BASE=/var/lib/rabbitmq/log
-export RABBITMQ_LOGS=-
-export RABBITMQ_SASL_LOGS=-
+export RABBITMQ_LOGS=/var/log/rabbitmq/rabbit.log
+export RABBITMQ_SASL_LOGS=/var/log/rabbitmq/sasl.log
 
-echo "boot: uid=$(id -u) host=$(hostname)"
+echo "boot: uid=$(id -u) host=$(hostname) cpus=$(nproc)"
 mkdir -p "${RABBITMQ_MNESIA_DIR}" "${RABBITMQ_LOG_BASE}"
 chown -R rabbitmq:rabbitmq /var/lib/rabbitmq || echo "boot: chown failed"
 
 echo "starting rabbitmq"
-rabbitmq-server &
+su-exec rabbitmq rabbitmq-server &
 RABBIT_PID=$!
+sleep 8
+echo "--- rabbitmq processes ---"
+ps -o pid,ppid,user,args 2>/dev/null | grep -E "beam|epmd|rabbit" | grep -v grep || true
+echo "--- epmd names ---"
+epmd -names 2>&1 || true
 
 READY=0
-for i in $(seq 1 90); do
-  if rabbitmq-diagnostics -q ping >/dev/null 2>&1; then
+for i in $(seq 1 120); do
+  if timeout 5 rabbitmq-diagnostics -q ping >/dev/null 2>&1; then
     echo "rabbitmq ready after ${i}s"
     READY=1
     break
   fi
   if ! kill -0 "${RABBIT_PID}" 2>/dev/null; then
     echo "rabbitmq exited during startup" >&2
-    wait "${RABBIT_PID}" || echo "rabbitmq exit status $?" >&2
-    for f in "${RABBITMQ_LOG_BASE}"/*.log; do
-      [ -f "$f" ] && tail -n 40 "$f"
-    done
-    exit 1
+    break
+  fi
+  if [ "$((i % 20))" -eq 0 ]; then
+    echo "rabbitmq still starting after ${i}s"
+    tail -n 15 "${RABBITMQ_LOGS}" 2>/dev/null || true
   fi
   sleep 1
 done
 
 if [ "${READY}" -ne 1 ]; then
   echo "rabbitmq did not become ready" >&2
+  tail -n 60 "${RABBITMQ_LOGS}" 2>/dev/null || true
   exit 1
 fi
 
@@ -64,8 +70,6 @@ shutdown() {
 }
 trap shutdown TERM INT
 
-# wait -n returns as soon as one child exits, so a crashed service takes the
-# container down instead of leaving a half-broken platform running.
 wait -n
 STATUS=$?
 echo "a service exited with status ${STATUS}" >&2

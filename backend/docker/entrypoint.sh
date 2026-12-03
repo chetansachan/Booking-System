@@ -7,26 +7,40 @@ set -uo pipefail
 # any app dies the container exits and Render restarts it.
 export HOME=/var/lib/rabbitmq
 export RABBITMQ_MNESIA_DIR=/var/lib/rabbitmq/mnesia
+export RABBITMQ_LOG_BASE=/var/lib/rabbitmq/log
 export RABBITMQ_LOGS=-
+export RABBITMQ_SASL_LOGS=-
 
-mkdir -p "${RABBITMQ_MNESIA_DIR}" "${RABBITMQ_LOG_BASE:-/var/log/rabbitmq}"
-chown -R rabbitmq:rabbitmq /var/lib/rabbitmq 2>/dev/null || true
+echo "boot: uid=$(id -u) host=$(hostname)"
+mkdir -p "${RABBITMQ_MNESIA_DIR}" "${RABBITMQ_LOG_BASE}"
+chown -R rabbitmq:rabbitmq /var/lib/rabbitmq || echo "boot: chown failed"
 
 echo "starting rabbitmq"
-su-exec rabbitmq rabbitmq-server &
+rabbitmq-server &
 RABBIT_PID=$!
 
+READY=0
 for i in $(seq 1 90); do
   if rabbitmq-diagnostics -q ping >/dev/null 2>&1; then
     echo "rabbitmq ready after ${i}s"
+    READY=1
     break
   fi
   if ! kill -0 "${RABBIT_PID}" 2>/dev/null; then
     echo "rabbitmq exited during startup" >&2
+    wait "${RABBIT_PID}" || echo "rabbitmq exit status $?" >&2
+    for f in "${RABBITMQ_LOG_BASE}"/*.log; do
+      [ -f "$f" ] && tail -n 40 "$f"
+    done
     exit 1
   fi
   sleep 1
 done
+
+if [ "${READY}" -ne 1 ]; then
+  echo "rabbitmq did not become ready" >&2
+  exit 1
+fi
 
 echo "provisioning database"
 node docker/bootstrap-db.js || exit 1

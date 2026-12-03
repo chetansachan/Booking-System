@@ -7,15 +7,15 @@ set -uo pipefail
 export HOME=/var/lib/rabbitmq
 export RABBITMQ_MNESIA_DIR=/var/lib/rabbitmq/mnesia
 export RABBITMQ_LOG_BASE=/var/lib/rabbitmq/log
-export RABBITMQ_LOGS=/var/log/rabbitmq/rabbit.log
-export RABBITMQ_SASL_LOGS=/var/log/rabbitmq/sasl.log
+export RABBITMQ_LOGS=/var/lib/rabbitmq/log/rabbit.log
+export RABBITMQ_SASL_LOGS=/var/lib/rabbitmq/log/sasl.log
 
 echo "boot: uid=$(id -u) host=$(hostname) cpus=$(nproc)"
-mkdir -p "${RABBITMQ_MNESIA_DIR}" "${RABBITMQ_LOG_BASE}"
-chown -R rabbitmq:rabbitmq /var/lib/rabbitmq || echo "boot: chown failed"
+mkdir -p "${RABBITMQ_MNESIA_DIR}" "${RABBITMQ_LOG_BASE}" /var/log/rabbitmq
+chown -R rabbitmq:rabbitmq /var/lib/rabbitmq /var/log/rabbitmq || echo "boot: chown failed"
 
 echo "starting rabbitmq"
-su-exec rabbitmq rabbitmq-server &
+su-exec rabbitmq rabbitmq-server > /var/lib/rabbitmq/log/console.log 2>&1 &
 RABBIT_PID=$!
 
 # Wait for the AMQP listener itself. rabbitmq-diagnostics can hang while the
@@ -30,7 +30,7 @@ for i in $(seq 1 120); do
   fi
   if ! kill -0 "${RABBIT_PID}" 2>/dev/null; then
     echo "rabbitmq exited during startup" >&2
-    tail -n 40 "${RABBITMQ_LOGS}" 2>/dev/null || true
+    tail -n 40 /var/lib/rabbitmq/log/console.log "${RABBITMQ_LOGS}" 2>/dev/null || true
     exit 1
   fi
   sleep 1

@@ -302,7 +302,7 @@ export default function LandingPage() {
           <div className="absolute -right-16 bottom-0 h-56 w-56 rounded-full bg-[#f59e0b]/20 blur-3xl" />
           <div className="relative mx-auto max-w-2xl">
             <h2 className="text-4xl sm:text-5xl">Your next appointment is waiting.</h2>
-            <p className="mt-4 text-bg opacity-75">
+            <p className="mt-4 text-bg/75">
               Browse availability, pick a time, and get an email you can trust.
             </p>
             <Link to="/resources" className="mt-8 inline-block">

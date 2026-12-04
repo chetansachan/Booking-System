@@ -5,20 +5,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        surface: 'var(--surface)',
-        'surface-2': 'var(--surface-2)',
-        ink: 'var(--ink)',
-        muted: 'var(--muted)',
+        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+        'surface-2': 'rgb(var(--surface-2-rgb) / <alpha-value>)',
+        ink: 'rgb(var(--ink-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
         line: 'var(--line)',
         accent: {
-          DEFAULT: 'var(--accent)',
-          ink: 'var(--accent-ink)',
-          soft: 'var(--accent-soft)',
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+          ink: 'rgb(var(--accent-ink-rgb) / <alpha-value>)',
+          soft: 'rgb(var(--accent-soft-rgb) / <alpha-value>)',
         },
-        success: 'var(--success)',
-        danger: 'var(--danger)',
-        warn: 'var(--warn)',
+        success: 'rgb(var(--success-rgb) / <alpha-value>)',
+        danger: 'rgb(var(--danger-rgb) / <alpha-value>)',
+        warn: 'rgb(var(--warn-rgb) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

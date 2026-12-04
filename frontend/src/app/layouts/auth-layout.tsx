@@ -20,13 +20,13 @@ export function AuthLayout() {
           <p className="text-4xl font-display leading-tight">
             The calm way to book the people and rooms you need.
           </p>
-          <ul className="space-y-3 text-sm opacity-75">
+          <ul className="space-y-3 text-sm text-bg/75">
             <li className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> Real-time availability, no double-booking</li>
             <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Secure sessions with refresh rotation</li>
             <li className="flex items-center gap-2"><CalendarCheck className="h-4 w-4" /> Manage and reschedule in seconds</li>
           </ul>
         </div>
-        <p className="relative text-xs opacity-50">A portfolio project with a tested backend.</p>
+        <p className="relative text-xs text-bg/50">A portfolio project with a tested backend.</p>
       </div>
 
       <div className="flex min-h-screen flex-col bg-bg">

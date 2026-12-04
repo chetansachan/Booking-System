@@ -1,16 +1,27 @@
 :root {
   --bg: #faf8f5;
+  --bg-rgb: 250 248 245;
   --surface: #ffffff;
+  --surface-rgb: 255 255 255;
   --surface-2: #f3efe8;
+  --surface-2-rgb: 243 239 232;
   --ink: #14161a;
+  --ink-rgb: 20 22 26;
   --muted: #6b7280;
+  --muted-rgb: 107 114 128;
   --line: rgb(20 22 26 / 0.1);
   --accent: #4f46e5;
+  --accent-rgb: 79 70 229;
   --accent-ink: #ffffff;
+  --accent-ink-rgb: 255 255 255;
   --accent-soft: #eef2ff;
+  --accent-soft-rgb: 238 242 255;
   --success: #16a34a;
+  --success-rgb: 22 163 74;
   --danger: #dc2626;
+  --danger-rgb: 220 38 38;
   --warn: #d97706;
+  --warn-rgb: 217 119 6;
   --radius: 14px;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-lg: 0 20px 50px -20px rgb(20 22 26 / 0.25);
@@ -19,17 +30,28 @@
 
 [data-theme='dark'] {
   --bg: #0e1013;
+  --bg-rgb: 14 16 19;
   --surface: #171a1f;
+  --surface-rgb: 23 26 31;
   --surface-2: #1f232a;
+  --surface-2-rgb: 31 35 42;
   --ink: #f2f3f5;
+  --ink-rgb: 242 243 245;
   --muted: #9aa1ac;
+  --muted-rgb: 154 161 172;
   --line: rgb(242 243 245 / 0.12);
   --accent: #8b87ff;
+  --accent-rgb: 139 135 255;
   --accent-ink: #0e1013;
+  --accent-ink-rgb: 14 16 19;
   --accent-soft: #23214a;
+  --accent-soft-rgb: 35 33 74;
   --success: #4ade80;
+  --success-rgb: 74 222 128;
   --danger: #f87171;
+  --danger-rgb: 248 113 113;
   --warn: #fbbf24;
+  --warn-rgb: 251 191 36;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 24px 60px -24px rgb(0 0 0 / 0.7);
   color-scheme: dark;

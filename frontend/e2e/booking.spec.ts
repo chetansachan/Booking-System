@@ -1,4 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Dr. Meera only opens weekday slots, so skip the weekend pills. */
+async function selectFirstOpenWeekday(page: Page): Promise<void> {
+  const dates = page.locator('.date-pill');
+  const weekday = /^(Monday|Tuesday|Wednesday|Thursday|Friday),/;
+
+  for (let index = 0; index < (await dates.count()); index += 1) {
+    const label = await dates.nth(index).getAttribute('aria-label');
+    if (weekday.test(label ?? '')) {
+      await dates.nth(index).click();
+      return;
+    }
+  }
+
+  throw new Error('No weekday date was available in the strip');
+}
 
 test.describe('booking flow (mock API)', () => {
   test('browse, sign in, keep the slot and confirm', async ({ page }) => {
@@ -12,9 +28,7 @@ test.describe('booking flow (mock API)', () => {
 
     await expect(page.getByRole('heading', { name: 'Choose a time' })).toBeVisible();
 
-    // Pick the next date in the strip (today may have no slots for this resource).
-    const dates = page.locator('.date-pill');
-    await dates.nth(1).click();
+    await selectFirstOpenWeekday(page);
 
     const slot = page.getByRole('radio', { name: /available/i }).first();
     await expect(slot).toBeVisible();

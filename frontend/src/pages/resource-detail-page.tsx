@@ -79,6 +79,10 @@ export default function ResourceDetailPage() {
     onError: (cause) => {
       const appError = toAppError(cause);
       setConfirmState('error');
+      if (appError.status === 401) {
+        redirectToAuth('login');
+        return;
+      }
       if (appError.isConflict) {
         setConflictStart(selectedStart);
         setConflictMessage(
@@ -120,10 +124,15 @@ export default function ResourceDetailPage() {
     );
   }
 
+  function redirectToAuth(mode: 'login' | 'register'): void {
+    const query = params.toString();
+    const next = encodeURIComponent(`/resources/${id}${query ? `?${query}` : ''}`);
+    navigate(`/${mode}?next=${next}`);
+  }
+
   function confirm(): void {
     if (!user) {
-      const next = encodeURIComponent(`/resources/${id}?${params.toString()}`);
-      navigate(`/login?next=${next}`);
+      redirectToAuth('login');
       return;
     }
     if (!selectedSlot || !summaryRef) return;
@@ -189,7 +198,8 @@ export default function ResourceDetailPage() {
         state={confirmState}
         error={error}
         onConfirm={confirm}
-        onSignIn={confirm}
+        onSignIn={() => redirectToAuth('login')}
+        onSignUp={() => redirectToAuth('register')}
       />
     ) : null;
 

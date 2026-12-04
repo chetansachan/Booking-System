@@ -239,10 +239,16 @@ describe('Gateway (HTTP e2e)', () => {
     expect(bookingClient.calls[0]?.payload).toMatchObject({ userId: 'user-1' });
   });
 
-  it('forwards availability queries and validates the date', async () => {
+  it('lists active resources without authentication', async () => {
+    const response = await request(app.getHttpServer()).get('/resources').expect(200);
+
+    expect(response.body).toEqual([RESOURCE]);
+    expect(bookingClient.calls[0]?.pattern).toBe(BOOKING_PATTERNS.LIST_RESOURCES);
+  });
+
+  it('forwards availability queries without authentication and validates the date', async () => {
     await request(app.getHttpServer())
       .get(`/resources/${RESOURCE_ID}/availability?date=2026-11-02`)
-      .set('Authorization', `Bearer ${userToken}`)
       .expect(200);
 
     expect(bookingClient.calls[0]?.payload).toMatchObject({
@@ -252,7 +258,6 @@ describe('Gateway (HTTP e2e)', () => {
 
     const invalid = await request(app.getHttpServer())
       .get(`/resources/${RESOURCE_ID}/availability?date=02-11-2026`)
-      .set('Authorization', `Bearer ${userToken}`)
       .expect(400);
     expect(invalid.body.code).toBe(ERROR_CODES.VALIDATION_FAILED);
   });

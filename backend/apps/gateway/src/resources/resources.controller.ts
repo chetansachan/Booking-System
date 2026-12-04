@@ -15,13 +15,14 @@ import { BOOKING_PATTERNS } from '@app/contracts';
 import type { ClientProxy } from '@nestjs/microservices';
 import { BOOKING_SERVICE } from '../common/clients';
 import { callRpc } from '../common/rpc';
-import { CorrelationId, Roles } from '../auth/decorators';
+import { CorrelationId, Public, Roles } from '../auth/decorators';
 import { AvailabilityQueryDto, CreateResourceDto } from '../dto';
 
 @Controller('resources')
 export class ResourcesController {
   constructor(@Inject(BOOKING_SERVICE) private readonly booking: ClientProxy) {}
 
+  @Public()
   @Get()
   list(@CorrelationId() correlationId: string): Promise<ResourceDto[]> {
     return callRpc<ResourceDto[]>(this.booking, BOOKING_PATTERNS.LIST_RESOURCES, {
@@ -29,6 +30,7 @@ export class ResourcesController {
     });
   }
 
+  @Public()
   @Get(':id/availability')
   availability(
     @Param('id') resourceId: string,

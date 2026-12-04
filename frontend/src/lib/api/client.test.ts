@@ -71,4 +71,14 @@ describe('apiRequest', () => {
     });
     await expect(request).rejects.toBeInstanceOf(AppError);
   });
+
+  it('omits the bearer token and skips refresh when auth is false', async () => {
+    fetchMock.mockResolvedValueOnce(json([{ id: 'res-1' }]));
+
+    await expect(apiRequest('/resources', { auth: false })).resolves.toEqual([{ id: 'res-1' }]);
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

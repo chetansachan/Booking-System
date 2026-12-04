@@ -13,6 +13,7 @@ export function BookingSummary({
   error,
   onConfirm,
   onSignIn,
+  onSignUp,
 }: {
   resource: Resource;
   slot: Slot;
@@ -22,6 +23,7 @@ export function BookingSummary({
   error: string | null;
   onConfirm: () => void;
   onSignIn: () => void;
+  onSignUp?: () => void;
 }) {
   return (
     <aside className="card-surface space-y-5 p-5 lg:sticky lg:top-24" aria-label="Booking summary">
@@ -69,7 +71,21 @@ export function BookingSummary({
           disabled={state === 'pending' || state === 'success'}
         />
       ) : (
-        <ConfirmButton state="idle" onClick={onSignIn} label="Sign in to confirm" />
+        <div className="space-y-2.5">
+          <ConfirmButton state="idle" onClick={onSignIn} label="Sign in to confirm" />
+          {onSignUp ? (
+            <p className="text-center text-xs text-muted">
+              New here?{' '}
+              <button
+                type="button"
+                onClick={onSignUp}
+                className="font-medium text-accent hover:underline"
+              >
+                Create an account
+              </button>
+            </p>
+          ) : null}
+        </div>
       )}
 
       <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted">

@@ -297,12 +297,12 @@ export default function LandingPage() {
       </section>
 
       <section className="container-page pb-8">
-        <div className="relative overflow-hidden rounded-3xl bg-ink px-6 py-14 text-center text-white sm:px-12">
+        <div className="relative overflow-hidden rounded-3xl bg-ink px-6 py-14 text-center text-bg sm:px-12">
           <div className="absolute -left-16 top-0 h-56 w-56 rounded-full bg-accent/40 blur-3xl" />
           <div className="absolute -right-16 bottom-0 h-56 w-56 rounded-full bg-[#f59e0b]/20 blur-3xl" />
           <div className="relative mx-auto max-w-2xl">
             <h2 className="text-4xl sm:text-5xl">Your next appointment is waiting.</h2>
-            <p className="mt-4 text-white/65">
+            <p className="mt-4 text-bg opacity-75">
               Browse availability, pick a time, and get an email you can trust.
             </p>
             <Link to="/resources" className="mt-8 inline-block">

@@ -7,6 +7,7 @@ export default {
       colors: {
         bg: 'var(--bg)',
         surface: 'var(--surface)',
+        'surface-2': 'var(--surface-2)',
         ink: 'var(--ink)',
         muted: 'var(--muted)',
         line: 'var(--line)',

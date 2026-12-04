@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://booking-platform-x6qa.onrender.com/:path*"
+      "destination": "https://booking-platform-qk2i.onrender.com/:path*"
     },
     {
       "source": "/:path*",

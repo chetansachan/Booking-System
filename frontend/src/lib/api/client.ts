@@ -6,6 +6,16 @@ const SESSION_EXPIRED_EVENT = 'bp:session-expired';
 let accessToken: string | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 
+/** True when the last refresh was cut short by the timeout, not rejected by the API. */
+let refreshTimedOut = false;
+
+/** Reads and clears the "refresh timed out" flag. */
+export function consumeRefreshTimeout(): boolean {
+  const timedOut = refreshTimedOut;
+  refreshTimedOut = false;
+  return timedOut;
+}
+
 export function getAccessToken(): string | null {
   return accessToken;
 }
@@ -113,13 +123,14 @@ async function parseResponse<T>(response: Response): Promise<T> {
 }
 
 async function performRefresh(): Promise<string | null> {
+  refreshTimedOut = false;
   try {
     const response = await fetch(`${BASE_URL}/auth/refresh`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       credentials: 'include',
       body: '{}',
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(6_000),
     });
     if (!response.ok) {
       setAccessToken(null);
@@ -132,7 +143,9 @@ async function performRefresh(): Promise<string | null> {
     }
     setAccessToken(data.accessToken);
     return data.accessToken;
-  } catch {
+  } catch (error) {
+    const name = error instanceof DOMException ? error.name : '';
+    refreshTimedOut = name === 'TimeoutError' || name === 'AbortError';
     setAccessToken(null);
     return null;
   }

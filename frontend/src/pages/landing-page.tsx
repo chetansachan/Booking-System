@@ -92,14 +92,15 @@ export default function LandingPage() {
               <Sparkles className="h-3.5 w-3.5 text-accent" />
               Appointment infrastructure, done properly
             </p>
+            {/* The reveal masks extend 0.2em below each line so descenders are not clipped. */}
             <h1 className="mt-5 text-balance text-5xl leading-[1.02] sm:text-6xl lg:text-7xl">
-              <span className="block overflow-hidden">
+              <span className="block [clip-path:inset(0_0_-0.2em_0)]">
                 <span data-hero="line" className="block">Book the right</span>
               </span>
-              <span className="block overflow-hidden">
+              <span className="block [clip-path:inset(0_0_-0.2em_0)]">
                 <span data-hero="line" className="block">person.</span>
               </span>
-              <span className="block overflow-hidden">
+              <span className="block [clip-path:inset(0_0_-0.2em_0)]">
                 <span data-hero="line" className="block italic text-accent">Keep the right time.</span>
               </span>
             </h1>

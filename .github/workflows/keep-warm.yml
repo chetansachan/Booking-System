@@ -2,10 +2,11 @@ name: keep-warm
 
 # Render's free tier sleeps a service after ~15 minutes without traffic, and
 # waking it back up takes 30-60s (RabbitMQ + 4 Nest apps in one container).
-# A 10 minute ping keeps the API awake so the SPA never shows a cold boot.
+# A 5 minute ping keeps the API awake so the SPA never shows a cold boot.
+# Note: GitHub pauses scheduled workflows after 60 days without repo activity.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 concurrency:

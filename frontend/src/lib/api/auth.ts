@@ -30,16 +30,31 @@ export async function register(input: RegisterInput): Promise<AuthResponse> {
   return response;
 }
 
+/**
+ * Restoring must never hold the UI hostage: a sleeping free-tier instance can
+ * take a minute to boot, so we give up after a few seconds and fall back to the
+ * guest experience instead of freezing on the boot splash.
+ */
+const RESTORE_DEADLINE_MS = 8000;
+
 /** Restores the session from the httpOnly refresh cookie, if one exists. */
 export async function restoreSession(): Promise<SessionUser | null> {
-  const token = await refreshAccessToken();
-  if (!token) return null;
-  try {
-    return await apiRequest<SessionUser>('/auth/me', { retryOnUnauthorized: false });
-  } catch {
-    setAccessToken(null);
-    return null;
-  }
+  const restore = (async () => {
+    const token = await refreshAccessToken();
+    if (!token) return null;
+    try {
+      return await apiRequest<SessionUser>('/auth/me', { retryOnUnauthorized: false });
+    } catch {
+      setAccessToken(null);
+      return null;
+    }
+  })();
+
+  const deadline = new Promise<null>((resolve) => {
+    setTimeout(() => resolve(null), RESTORE_DEADLINE_MS);
+  });
+
+  return Promise.race([restore, deadline]);
 }
 
 export async function logout(): Promise<void> {

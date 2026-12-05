@@ -1,0 +1,29 @@
+name: keep-warm
+
+# Render's free tier sleeps a service after ~15 minutes without traffic, and
+# waking it back up takes 30-60s (RabbitMQ + 4 Nest apps in one container).
+# A 10 minute ping keeps the API awake so the SPA never shows a cold boot.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-warm
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake the gateway
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 https://booking-platform-qk2i.onrender.com/health || true)
+            echo "attempt $attempt -> $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 15
+          done
+          echo 'gateway did not answer with 200 after 3 attempts' >&2
+          exit 1

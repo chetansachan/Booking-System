@@ -47,7 +47,9 @@ describe('time helpers', () => {
 
     expect(text).toContain('Mon, 02 Nov 2026');
     expect(text).toContain('9:00 AM – 9:30 AM');
-    expect(text).toContain('IST');
+    // ICU reports the same offset differently per platform: "IST" on Windows,
+    // "GMT+5:30" on the Linux CI runners.
+    expect(text).toMatch(/IST|GMT\+5:30|UTC\+5:30/);
   });
 
   it('formats long dates without shifting the calendar day', () => {

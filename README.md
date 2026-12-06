@@ -1,5 +1,10 @@
 # Booking Platform
 
+**Live:** <https://booking-web-spa.onrender.com> · **API:** <https://booking-platform-qk2i.onrender.com>
+
+Hosted on Render's free tier - the first request after the service has been idle takes about 30 seconds to wake.
+
+
 A full-stack appointment booking product: a tested NestJS microservices backend and a React + TypeScript frontend with a deliberately designed motion layer.
 
 ```

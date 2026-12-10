@@ -2,12 +2,11 @@
 -- The exclusion constraint is the authority on double-booking: application
 -- checks race, the database does not.
 
-DROP TABLE IF EXISTS outbox_events;
-DROP TABLE IF EXISTS bookings;
-
+-- This file is applied on every container boot, so it must be idempotent:
+-- dropping the tables here would erase every booking on each deploy.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-CREATE TABLE bookings (
+CREATE TABLE IF NOT EXISTS bookings (
   id              uuid PRIMARY KEY,
   user_id         text NOT NULL,
   user_email      text NOT NULL,
@@ -27,17 +26,17 @@ CREATE TABLE bookings (
   ) WHERE (status = 'CONFIRMED')
 );
 
-CREATE UNIQUE INDEX bookings_idempotency_uq
+CREATE UNIQUE INDEX IF NOT EXISTS bookings_idempotency_uq
   ON bookings (user_id, idempotency_key)
   WHERE idempotency_key IS NOT NULL;
 
-CREATE INDEX bookings_resource_range_idx
+CREATE INDEX IF NOT EXISTS bookings_resource_range_idx
   ON bookings (resource_id, start_at, end_at)
   WHERE status = 'CONFIRMED';
 
-CREATE INDEX bookings_user_idx ON bookings (user_id, start_at DESC);
+CREATE INDEX IF NOT EXISTS bookings_user_idx ON bookings (user_id, start_at DESC);
 
-CREATE TABLE outbox_events (
+CREATE TABLE IF NOT EXISTS outbox_events (
   id              uuid PRIMARY KEY,
   type            text NOT NULL,
   payload         jsonb NOT NULL,
@@ -50,4 +49,4 @@ CREATE TABLE outbox_events (
   next_attempt_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX outbox_due_idx ON outbox_events (status, next_attempt_at, created_at);
+CREATE INDEX IF NOT EXISTS outbox_due_idx ON outbox_events (status, next_attempt_at, created_at);
